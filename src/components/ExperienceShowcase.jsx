@@ -102,7 +102,7 @@ const ExperienceShowcase = () => {
           viewport={{ once: true, margin: '-60px' }}
           className="max-w-5xl space-y-0"
         >
-          {experiences.map((exp, idx) => (
+          {experiences.map((exp) => (
             <motion.div
               key={exp.role}
               variants={itemVariants}

@@ -1,42 +1,43 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { GitPullRequest, GitCommit, Flame, Award } from 'lucide-react';
+
+// Generate 53 weeks * 7 days = 371 grid cells with deterministic contribution levels (0 to 4)
+const buildContributionGrid = () => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const grid = [];
+
+  const startDate = new Date();
+  startDate.setFullYear(startDate.getFullYear() - 1);
+
+  for (let i = 0; i < 371; i++) {
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + i);
+
+    const pseudoRand = Math.abs((Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1);
+    let level = 0;
+    if (pseudoRand > 0.85) level = 4;
+    else if (pseudoRand > 0.7) level = 3;
+    else if (pseudoRand > 0.55) level = 2;
+    else if (pseudoRand > 0.3) level = 1;
+
+    const commitCount = level === 0 ? 0 : Math.floor(pseudoRand * 4) + level * 2 - 1;
+
+    grid.push({
+      id: i,
+      date: `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`,
+      level,
+      commits: commitCount
+    });
+  }
+  return grid;
+};
+
+const CONTRIBUTION_GRID = buildContributionGrid();
 
 const GitHubActivity = () => {
   const [hoveredCell, setHoveredCell] = useState(null);
-
-  // Generate 53 weeks * 7 days = 371 grid cells with contribution levels (0 to 4)
-  const contributionGrid = useMemo(() => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const grid = [];
-    
-    // Starting date roughly a year ago
-    const startDate = new Date();
-    startDate.setFullYear(startDate.getFullYear() - 1);
-    
-    for (let i = 0; i < 371; i++) {
-      const date = new Date(startDate);
-      date.setDate(startDate.getDate() + i);
-      
-      // Randomize levels with bias toward 0-2 for realism
-      let level = 0;
-      const rand = Math.random();
-      if (rand > 0.85) level = 4;
-      else if (rand > 0.7) level = 3;
-      else if (rand > 0.55) level = 2;
-      else if (rand > 0.3) level = 1;
-      
-      const commitCount = level === 0 ? 0 : Math.floor(Math.random() * 4) + level * 2 - 1;
-      
-      grid.push({
-        id: i,
-        date: `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`,
-        level,
-        commits: commitCount
-      });
-    }
-    return grid;
-  }, []);
+  const contributionGrid = CONTRIBUTION_GRID;
 
   const getCellColor = (level) => {
     switch (level) {

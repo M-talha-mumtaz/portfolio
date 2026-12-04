@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 
 const experienceBadges = {

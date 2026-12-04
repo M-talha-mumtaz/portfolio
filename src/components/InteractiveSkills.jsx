@@ -51,7 +51,7 @@ const ORBIT_VELOCITIES = [
 
 // ── 5 PLANETARY SYSTEM DEFINITIONS (25 TOTAL ENGINES) ────────────────────────
 // Radii calibrated with optimal spacing to eliminate node collisions on small screens
-export const orbitCategories = [
+const orbitCategories = [
   {
     id: 'aiml',
     name: 'AI / ML & Deep Learning',
