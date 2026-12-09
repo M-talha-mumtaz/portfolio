@@ -1,12 +1,13 @@
 export const portfolioData = {
   profile: {
     name: 'Talha Mumtaz',
-    title: 'AI/ML and Full Stack Developer',
-    role: 'AI/ML and Full Stack Developer',
+    title: 'AI Engineer',
+    role: 'AI Engineer',
     availability: 'Available for projects',
-    location: 'Remote / Global',
+    location: 'Lahore, Pakistan · Remote',
     email: 'mtalha3632@gmail.com',
-    cvUrl: '/Muhammad_Talha_CV.pdf',
+    phone: '+92 340 4110132',
+    cvUrl: '/Talha_Resume.pdf',
     socials: {
       github: 'https://github.com/M-talha-mumtaz',
       linkedin: 'https://linkedin.com/in/m-talha-mumtaz',
@@ -16,6 +17,31 @@ export const portfolioData = {
     formspreeEndpoint: 'https://formspree.io/f/xzdyykog'
   },
   projects: [
+    {
+      id: 'stock-chatbot',
+      title: 'Zenith Stock AI',
+      description: 'Full-stack stock market chatbot that answers market queries and generates predictions using locally deployed Qwen LLM and XGBoost, connected via real-time REST APIs.',
+      tech: ['Python', 'FastAPI', 'React', 'Qwen LLM', 'XGBoost', 'Tailwind CSS'],
+      image: '/projects/stock.webp',
+      featured: true,
+      github: 'https://github.com/M-talha-mumtaz/stock-market-assistant'
+    },
+    {
+      id: 'studix',
+      title: 'Studix — AI Test System',
+      description: 'RAG-based assessment app for Lahore Board Intermediate students using a locally hosted Qwen LLM over textbooks and past papers to generate practice tests, evaluate answers, and identify weak topics.',
+      tech: ['Python', 'RAG', 'Qwen LLM', 'NLP', 'FastAPI'],
+      featured: true,
+      github: 'https://github.com/M-talha-mumtaz'
+    },
+    {
+      id: 'nlp-sentiment',
+      title: 'NLP Sentiment Analysis',
+      description: 'Text classification benchmark comparing DistilBERT, LSTM, and GRU architectures for multi-class sentiment classification and evaluation.',
+      tech: ['Python', 'PyTorch', 'DistilBERT', 'LSTM / GRU', 'NLP'],
+      featured: true,
+      github: 'https://github.com/M-talha-mumtaz'
+    },
     {
       id: 'mentairo',
       title: 'MENTAIRO',
@@ -34,32 +60,38 @@ export const portfolioData = {
       image: '/projects/salon.webp',
       featured: true,
       github: 'https://github.com/M-talha-mumtaz/apex-grooming'
-    },
-    {
-      id: 'stock-chatbot',
-      title: 'Zenith Stock AI',
-      description: 'Intelligent financial analytics chatbot and directional forecaster. Synthesizes tactical NLP inquiries with XGBoost machine learning to deliver real-time stock insights and interactive candlestick telemetry.',
-      tech: ['Python', 'FastAPI', 'React', 'Qwen 2.5 LLM', 'XGBoost', 'Tailwind CSS'],
-      image: '/projects/stock.webp',
-      featured: true,
-      github: 'https://github.com/M-talha-mumtaz/stock-market-assistant'
     }
   ],
   experiences: [
     {
+      id: 'ncai',
+      role: 'Generative AI Intern',
+      company: 'NCAI, UET',
+      period: '2026',
+      type: 'Internship',
+      location: 'Lahore, Pakistan',
+      description: 'Contributed to Studix, a RAG-powered test generation and assessment system for Lahore Board Intermediate students.',
+      highlights: [
+        'Contributed to Studix, a test generation system for Lahore Board Intermediate students',
+        'Applied RAG and NLP to generate practice tests from textbooks and past papers',
+        'Analyzed past-paper frequency to identify recurring question patterns'
+      ],
+      skills: ['Generative AI', 'RAG', 'NLP', 'Qwen LLM', 'Python']
+    },
+    {
       id: 'netsol',
-      role: 'Full Stack Intern',
+      role: 'AI/ML Intern',
       company: 'NETSOL Technologies',
       period: 'Aug 2026 – Sept 2026',
       type: 'Internship',
       location: 'Lahore, Pakistan',
-      description: 'Engineered an end-to-end full stack web application embedded with AI/ML integration, bridging intelligent FastAPI backend inference pipelines with high-performance responsive interfaces.',
+      description: 'Built a full-stack stock market chatbot using a locally hosted Qwen language model and integrated ML models for predictions.',
       highlights: [
-        'Architected full-stack web modules with integrated machine learning capabilities',
-        'Engineered responsive user workflows with real-time model inference feedback',
-        'Implemented robust FastAPI backend endpoints with secure data validation and error handling'
+        'Built a full-stack stock market chatbot that answers user queries and generates predictions using integrated ML models',
+        'Ran the Qwen language model locally for NLP, intent detection, and response generation without relying on external LLM APIs',
+        'Turned project requirements into a working application with minimal supervision, both independently and within a team'
       ],
-      skills: ['Full Stack', 'AI/ML Integration', 'React', 'FastAPI', 'Python', 'REST APIs']
+      skills: ['AI/ML', 'Qwen LLM', 'NLP', 'React', 'FastAPI', 'Python']
     },
     {
       id: 'ventrex',
@@ -80,17 +112,31 @@ export const portfolioData = {
   education: [
     {
       id: 'ue',
-      degree: 'BS Computer Science',
+      degree: 'BS Computer Science (Post-ADP)',
       institution: 'University of Education, Lahore',
-      period: '2023 – 2027',
-      tags: ['Software Engineering', 'Algorithms', 'AI']
+      period: 'Expected May 2027',
+      tags: ['AI/ML', 'Software Engineering', 'Algorithms']
+    },
+    {
+      id: 'riphah',
+      degree: 'ADP in Computer Science',
+      institution: 'Riphah International College',
+      period: 'Sept 2025',
+      tags: ['CS Foundations', 'Databases', 'Web Systems']
     },
     {
       id: 'pgc',
-      degree: 'Intermediate (ICS Physics)',
-      institution: 'Punjab Group of Colleges (PGC), Lahore',
-      period: '2021 – 2023',
-      tags: ['Physics', 'Mathematics', 'CS Foundations']
+      degree: 'Intermediate (ICS)',
+      institution: 'Punjab Group of Colleges',
+      period: 'Oct 2023',
+      tags: ['Mathematics', 'Computer Science', 'Physics']
+    }
+  ],
+  certifications: [
+    {
+      id: 'hccda-ai',
+      title: 'HCCDA-AI (Huawei)',
+      issuer: 'CORVIT SYSTEMS'
     }
   ],
   roles: [

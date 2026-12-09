@@ -1,36 +1,20 @@
 import PageTransition from '../components/PageTransition';
 
-// Import custom subcomponents
 import HeroEditorial from '../components/HeroEditorial';
-import BiographySection from '../components/BiographySection';
-import ExperienceTimeline from '../components/ExperienceTimeline';
 import FeaturedProjects from '../components/FeaturedProjects';
+import ExperienceTimeline from '../components/ExperienceTimeline';
 import InteractiveSkills from '../components/InteractiveSkills';
 import ContactTerminal from '../components/ContactTerminal';
 
 const Home = () => {
   return (
     <PageTransition>
-      <div className="pb-24">
-
-        {/* HERO SECTION */}
+      <div>
         <HeroEditorial />
-
-        {/* BIOGRAPHY SECTION */}
-        <BiographySection />
-
-        {/* EXPERIENCE TIMELINE */}
-        <ExperienceTimeline />
-
-        {/* FEATURED PROJECTS */}
         <FeaturedProjects />
-
-        {/* TECHNICAL SKILLS */}
+        <ExperienceTimeline />
         <InteractiveSkills />
-
-        {/* CONTACT */}
         <ContactTerminal />
-
       </div>
     </PageTransition>
   );

@@ -35,7 +35,8 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col relative overflow-hidden transition-colors duration-500 bg-[#09090b]">
+      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#070707] text-[#f4f4f4]">
+        <div className="mouse-spotlight" />
 
         <Navbar />
         <main className="flex-grow relative z-10">

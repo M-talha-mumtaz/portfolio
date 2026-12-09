@@ -1,39 +1,40 @@
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, X } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import logo from '../assets/logo.webp';
 import { portfolioData } from '../data/portfolioData';
+
+const navLinks = [
+  { name: 'Home', path: 'hero' },
+  { name: 'Work', path: 'projects' },
+  { name: 'Experience', path: 'experience' },
+  { name: 'Skills', path: 'skills' },
+  { name: 'Contact', path: 'contact' },
+];
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const [hoveredPath, setHoveredPath] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  // Robust scroll spy & navbar background transformation
   useEffect(() => {
-    const sections = ['contact', 'skills', 'projects', 'experience', 'about', 'hero'];
+    const sections = ['contact', 'skills', 'experience', 'projects', 'hero'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      setIsScrolled(scrollY > 30);
+      setIsScrolled(scrollY > 24);
 
-      // When reaching near the bottom of the page, activate contact
       if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 60) {
         setActiveSection('contact');
         return;
       }
 
-      // Scan sections from bottom to top against the trigger point (scrollY + navbar/header offset)
-      const triggerPoint = scrollY + 200;
+      const triggerPoint = scrollY + window.innerHeight * 0.4;
       for (const id of sections) {
         const el = document.getElementById(id);
-        if (el) {
-          const top = el.offsetTop;
-          if (triggerPoint >= top) {
-            setActiveSection(id);
-            break;
-          }
+        if (el && triggerPoint >= el.offsetTop) {
+          setActiveSection(id);
+          break;
         }
       }
     };
@@ -43,7 +44,6 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Smooth scroll helper
   const handleScrollTo = (e, id) => {
     e.preventDefault();
     setActiveSection(id);
@@ -55,145 +55,102 @@ const Navbar = () => {
     }
   };
 
-  const handleScrollToTop = (e) => {
-    e.preventDefault();
-    setIsOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    window.history.pushState(null, '', '/');
-    setActiveSection('hero');
-  };
-
-  // Lock body scroll when mobile menu is active
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : 'unset';
   }, [isOpen]);
 
-  const navLinks = [
-    { name: 'Home', path: 'hero' },
-    { name: 'About', path: 'about' },
-    { name: 'Experience', path: 'experience' },
-    { name: 'Projects', path: 'projects' },
-    { name: 'Skills', path: 'skills' },
-    { name: 'Contact', path: 'contact' },
-  ];
-
-  const isLinkActive = (path) => activeSection === path;
+  const highlightedPath = hoveredPath || activeSection;
 
   return (
     <>
-      {/* ─── The Ledge: Full-Width Flush Navigation ─── */}
-      <header
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ease-out ${
-          isScrolled
-            ? 'bg-[#09090b]/92 backdrop-blur-2xl shadow-[0_1px_0_rgba(255,255,255,0.06)]'
-            : 'bg-transparent'
-        }`}
-      >
-        {/* Top Accent Gradient Line */}
-        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+      {/* Centered Wide Floating Glassmorphic Pill Navbar */}
+      <header className="fixed top-4 sm:top-5 inset-x-0 z-30 flex justify-center px-4 sm:px-6 pointer-events-none">
+        <nav
+          className={`pointer-events-auto relative flex items-center justify-between gap-4 px-5 sm:px-6 py-2.5 rounded-full border transition-all duration-500 w-full max-w-[380px] md:max-w-[840px] lg:max-w-[920px] ${
+            isScrolled
+              ? 'bg-[#0a0a0d]/85 border-white/12 shadow-[0_16px_48px_rgba(0,0,0,0.75),0_0_24px_rgba(59,130,255,0.08)]'
+              : 'bg-[#0a0a0d]/65 border-[#242424] shadow-[0_12px_36px_rgba(0,0,0,0.55)]'
+          } backdrop-blur-xl`}
+        >
+          {/* Subtle top specular hairline */}
+          <span className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-[#3b82ff]/45 to-transparent" />
 
-        {/* Nav Content Strip */}
-        <nav className="relative w-full px-5 sm:px-8 md:px-10 lg:px-14 flex items-center justify-between h-14 sm:h-16">
-          {/* ── Left: Logo ── */}
+          {/* Monogram */}
           <a
-            href="#"
-            onClick={handleScrollToTop}
-            className="group flex items-center shrink-0 hover:opacity-80 transition-opacity duration-300 cursor-pointer select-none z-10"
+            href="#hero"
+            onClick={(e) => handleScrollTo(e, 'hero')}
+            className="pl-2.5 pr-2 font-display font-semibold text-[16px] tracking-[-0.03em] text-[#f4f4f4] hover:text-[#3b82ff] transition-colors cursor-pointer shrink-0"
           >
-            <img
-              src={logo}
-              alt="Talha Mumtaz"
-              loading="eager"
-              decoding="async"
-              className={`w-auto filter brightness-0 invert transition-all duration-500 group-hover:drop-shadow-[0_0_12px_rgba(200,200,210,0.65)] ${
-                isScrolled ? 'h-6 sm:h-7' : 'h-7 sm:h-8'
-              }`}
-            />
+            {portfolioData.profile.name.split(' ')[0]}
+            <span className="text-[#3b82ff]">.</span>
           </a>
 
-          {/* ── Center: Navigation Links with Sliding Underline (Exact Midpoint) ── */}
-          <div className="hidden md:flex items-center gap-0.5 absolute left-1/2 -translate-x-1/2 pointer-events-auto">
-            {navLinks.map((link, i) => {
-              const active = isLinkActive(link.path);
+          <span className="hidden md:block w-px h-4 bg-[#242424]" />
+
+          {/* Desktop Centered Links with Sliding Pill */}
+          <ul
+            onMouseLeave={() => setHoveredPath(null)}
+            className="hidden md:flex items-center gap-1 list-none m-0 p-0"
+          >
+            {navLinks.map((link) => {
+              const isHighlighted = highlightedPath === link.path;
+              const isActive = activeSection === link.path;
               return (
-                <Fragment key={link.path}>
-                  {i > 0 && (
-                    <span className="text-white/[0.12] mx-1 text-[4px] select-none">●</span>
-                  )}
+                <li key={link.path}>
                   <a
                     href={`#${link.path}`}
                     onClick={(e) => handleScrollTo(e, link.path)}
-                    className={`relative px-3 sm:px-3.5 lg:px-4 py-1.5 text-xs font-semibold tracking-[0.16em] uppercase transition-colors duration-300 cursor-pointer select-none ${
-                      active ? 'text-white' : 'text-white/40 hover:text-white/80'
+                    onMouseEnter={() => setHoveredPath(link.path)}
+                    className={`relative block px-4 py-1.5 rounded-full text-[14px] font-medium transition-colors duration-300 cursor-pointer select-none ${
+                      isHighlighted ? 'text-[#070707]' : 'text-[#979797] hover:text-[#f4f4f4]'
                     }`}
                   >
-                    {link.name}
-                    {active && (
-                      <motion.div
-                        layoutId="ledgeActiveUnderline"
-                        className="absolute bottom-0 left-3 right-3 sm:left-3.5 sm:right-3.5 lg:left-4 lg:right-4 h-[2px] rounded-full bg-gradient-to-r from-primary via-secondary to-primary/40"
-                        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    {isHighlighted && (
+                      <motion.span
+                        layoutId="centerNavPill"
+                        className={`absolute inset-0 rounded-full ${
+                          isActive && !hoveredPath
+                            ? 'bg-[#f4f4f4]'
+                            : 'bg-gradient-to-r from-[#f4f4f4] to-[#dbeafe]'
+                        } shadow-[0_2px_14px_rgba(59,130,255,0.28)]`}
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
+                    <span className="relative z-10">{link.name}</span>
                   </a>
-                </Fragment>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          {/* ── Right: Social + CTA ── */}
-          <div className="hidden md:flex items-center gap-5 lg:gap-6 shrink-0 z-10">
-            {/* Compact Social Icons */}
-            <div className="flex items-center gap-3">
-              <a
-                href={portfolioData.profile.socials.github}
-                target="_blank"
-                rel="noreferrer"
-                className="text-white/30 hover:text-white/80 transition-colors duration-300 cursor-pointer p-1"
-                title="GitHub"
-              >
-                <FaGithub size={16} />
-              </a>
-              <a
-                href={portfolioData.profile.socials.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="text-white/30 hover:text-primary transition-colors duration-300 cursor-pointer p-1"
-                title="LinkedIn"
-              >
-                <FaLinkedin size={16} />
-              </a>
-            </div>
+          <span className="hidden md:block w-px h-4 bg-[#242424]" />
 
-            {/* Thin divider */}
-            <div className="w-px h-4 bg-white/10" />
+          {/* Right CTA Pill */}
+          <a
+            href="#contact"
+            onClick={(e) => handleScrollTo(e, 'contact')}
+            className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#3b82ff]/15 hover:bg-[#3b82ff] text-[#7fc8ff] hover:text-[#070707] border border-[#3b82ff]/35 hover:border-[#3b82ff] text-[13px] font-medium transition-all duration-300 cursor-pointer shrink-0 group"
+          >
+            <span>Let&apos;s Talk</span>
+            <ArrowUpRight
+              size={14}
+              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </a>
 
-            {/* Text CTA */}
-            <a
-              href="#contact"
-              onClick={(e) => handleScrollTo(e, 'contact')}
-              className="group inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.16em] uppercase text-primary hover:text-white transition-colors duration-300 cursor-pointer select-none"
-            >
-              <span>Let's Talk</span>
-              <ArrowUpRight
-                size={14}
-                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
-          </div>
-
-          {/* ── Mobile Hamburger ── */}
+          {/* Mobile Toggle */}
           <button
-            className="md:hidden p-2 text-white/50 hover:text-white transition-colors cursor-pointer"
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle Navigation"
+            aria-label="Toggle Menu"
+            className="md:hidden p-1.5 rounded-full text-[#f4f4f4] hover:text-[#3b82ff] transition-colors cursor-pointer"
           >
             {isOpen ? (
-              <X size={22} />
+              <X size={18} />
             ) : (
-              <div className="flex flex-col items-end gap-[5px]">
+              <div className="flex flex-col items-end gap-[4px] px-1 py-0.5">
                 <span className="block w-5 h-[1.5px] bg-current rounded-full" />
-                <span className="block w-3.5 h-[1.5px] bg-primary rounded-full" />
+                <span className="block w-3.5 h-[1.5px] bg-[#3b82ff] rounded-full" />
                 <span className="block w-5 h-[1.5px] bg-current rounded-full" />
               </div>
             )}
@@ -201,94 +158,36 @@ const Navbar = () => {
         </nav>
       </header>
 
-      {/* ─── Mobile Dropdown Panel (Curtain from under nav) ─── */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
-          <>
-            {/* Dimmed Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
-              onClick={() => setIsOpen(false)}
-            />
-
-            {/* Dropdown Panel */}
-            <motion.div
-              initial={{ opacity: 0, y: -12, scaleY: 0.96 }}
-              animate={{ opacity: 1, y: 0, scaleY: 1 }}
-              exit={{ opacity: 0, y: -8, scaleY: 0.97 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-              style={{ transformOrigin: 'top' }}
-              className="fixed top-[calc(2px+3.5rem)] inset-x-0 z-50 md:hidden px-3 sm:px-5"
-            >
-              <div className="bg-[#0c0c0f]/98 backdrop-blur-2xl border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.9)]">
-                {/* Links */}
-                <div className="p-4 flex flex-col gap-0.5">
-                  {navLinks.map((link, i) => {
-                    const active = isLinkActive(link.path);
-                    return (
-                      <motion.a
-                        key={link.path}
-                        href={`#${link.path}`}
-                        onClick={(e) => handleScrollTo(e, link.path)}
-                        initial={{ opacity: 0, x: -12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.03 + i * 0.04, duration: 0.25 }}
-                        className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-semibold tracking-wide transition-all cursor-pointer ${
-                          active
-                            ? 'text-white bg-white/[0.05] border-l-2 border-primary'
-                            : 'text-white/40 hover:text-white/80 hover:bg-white/[0.02] border-l-2 border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3.5">
-                          <span className="text-[10px] font-mono text-primary/50 w-4 tabular-nums">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          <span>{link.name}</span>
-                        </div>
-                        {active && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(200,200,210,0.8)]" />
-                        )}
-                      </motion.a>
-                    );
-                  })}
-                </div>
-
-                {/* Bottom: Social + CTA */}
-                <div className="px-4 pb-4 pt-2 border-t border-white/[0.06] flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <a
-                      href={portfolioData.profile.socials.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/30 hover:text-white/70 transition-colors"
-                    >
-                      <FaGithub size={16} />
-                    </a>
-                    <a
-                      href={portfolioData.profile.socials.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/30 hover:text-primary transition-colors"
-                    >
-                      <FaLinkedin size={16} />
-                    </a>
-                  </div>
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.22 }}
+            className="fixed top-20 inset-x-4 z-40 md:hidden max-w-[360px] mx-auto rounded-[24px] border border-[#242424] bg-[#111111]/95 backdrop-blur-xl p-4 shadow-2xl"
+          >
+            <div className="flex flex-col gap-1.5">
+              {navLinks.map((link) => {
+                const active = activeSection === link.path;
+                return (
                   <a
-                    href="#contact"
-                    onClick={(e) => handleScrollTo(e, 'contact')}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-primary hover:text-white transition-colors cursor-pointer"
+                    key={link.path}
+                    href={`#${link.path}`}
+                    onClick={(e) => handleScrollTo(e, link.path)}
+                    className={`px-4 py-2.5 rounded-full text-[15px] transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#f4f4f4] text-[#070707] font-medium'
+                        : 'text-[#979797] hover:text-[#f4f4f4] hover:bg-white/[0.04]'
+                    }`}
                   >
-                    <span>Let's Talk</span>
-                    <ArrowUpRight size={13} />
+                    {link.name}
                   </a>
-                </div>
-              </div>
-            </motion.div>
-          </>
+                );
+              })}
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>
