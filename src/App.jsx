@@ -23,20 +23,10 @@ function App() {
     document.documentElement.classList.add('dark');
   }, []);
 
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   return (
     <Router>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#070707] text-[#f4f4f4]">
-        <div className="mouse-spotlight" />
 
         <Navbar />
         <main className="flex-grow relative z-10">

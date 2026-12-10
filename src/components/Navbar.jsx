@@ -63,10 +63,10 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Centered Wide Floating Glassmorphic Pill Navbar */}
-      <header className="fixed top-4 sm:top-5 inset-x-0 z-30 flex justify-center px-4 sm:px-6 pointer-events-none">
+      {/* Centered Floating Pill Navbar aligned to content container */}
+      <header className="fixed top-4 sm:top-5 inset-x-0 z-30 flex justify-center px-[clamp(20px,5vw,64px)] pointer-events-none">
         <nav
-          className={`pointer-events-auto relative flex items-center justify-between gap-4 px-5 sm:px-6 py-2.5 rounded-full border transition-all duration-500 w-full max-w-[380px] md:max-w-[840px] lg:max-w-[920px] ${
+          className={`pointer-events-auto relative flex items-center justify-between gap-4 px-5 sm:px-6 py-2.5 rounded-full border transition-all duration-500 w-full max-w-[1280px] ${
             isScrolled
               ? 'bg-[#0a0a0d]/85 border-white/12 shadow-[0_16px_48px_rgba(0,0,0,0.75),0_0_24px_rgba(59,130,255,0.08)]'
               : 'bg-[#0a0a0d]/65 border-[#242424] shadow-[0_12px_36px_rgba(0,0,0,0.55)]'

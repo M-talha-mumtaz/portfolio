@@ -133,13 +133,25 @@ body::after {
   100% { background-position: 0% 50%; }
 }
 
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 52s linear infinite;
+}
+
 .text-gradient-flow {
   background-image: linear-gradient(
     110deg,
     #f4f4f4 0%,
-    #7fc8ff 28%,
-    #3b82ff 50%,
-    #7fc8ff 72%,
+    #7fc8ff 24%,
+    #3b82ff 45%,
+    #2563eb 55%,
+    #3b82ff 72%,
     #f4f4f4 100%
   );
   background-size: 260% 100%;

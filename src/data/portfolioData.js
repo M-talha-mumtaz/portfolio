@@ -18,6 +18,15 @@ export const portfolioData = {
   },
   projects: [
     {
+      id: 'studix',
+      title: 'Studix — AI Test System',
+      description: 'RAG-based assessment app for Lahore Board Intermediate students using a locally hosted Qwen LLM over textbooks and past papers to generate practice tests, evaluate answers, and identify weak topics.',
+      tech: ['Python', 'RAG', 'Qwen LLM', 'NLP', 'FastAPI'],
+      image: '/projects/studix.webp',
+      featured: true,
+      github: 'https://github.com/M-talha-mumtaz'
+    },
+    {
       id: 'stock-chatbot',
       title: 'Zenith Stock AI',
       description: 'Full-stack stock market chatbot that answers market queries and generates predictions using locally deployed Qwen LLM and XGBoost, connected via real-time REST APIs.',
@@ -25,14 +34,6 @@ export const portfolioData = {
       image: '/projects/stock.webp',
       featured: true,
       github: 'https://github.com/M-talha-mumtaz/stock-market-assistant'
-    },
-    {
-      id: 'studix',
-      title: 'Studix — AI Test System',
-      description: 'RAG-based assessment app for Lahore Board Intermediate students using a locally hosted Qwen LLM over textbooks and past papers to generate practice tests, evaluate answers, and identify weak topics.',
-      tech: ['Python', 'RAG', 'Qwen LLM', 'NLP', 'FastAPI'],
-      featured: true,
-      github: 'https://github.com/M-talha-mumtaz'
     },
     {
       id: 'nlp-sentiment',

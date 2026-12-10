@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
   motion,
-  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
@@ -65,29 +64,6 @@ const HeroEditorial = () => {
   const leftWordX = useTransform(smoothProgress, [0, 0.85], ['0%', '-10%']);
   const rightWordX = useTransform(smoothProgress, [0, 0.85], ['0%', '10%']);
   const wordsOpacity = useTransform(smoothProgress, [0.05, 0.78], [1, 0]);
-
-  // Subtle magnetic 3D cursor depth on portrait
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 24, mass: 0.8 });
-  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 24, mass: 0.8 });
-
-  const portraitX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const portraitY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-4, 4]);
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [4, -4]);
-
-  const handlePointerMove = (e) => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    pointerX.set((e.clientX - rect.left) / rect.width - 0.5);
-    pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handlePointerLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
 
   // Interactive neural mesh canvas matching the reference HTML
   useEffect(() => {
@@ -198,8 +174,6 @@ const HeroEditorial = () => {
     <section
       ref={sectionRef}
       id="hero"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       className="relative min-h-[100svh] flex flex-col justify-center pt-22 sm:pt-24 pb-8 px-[clamp(20px,5vw,64px)] overflow-hidden"
     >
       {/* Top atmospheric glow */}
@@ -217,7 +191,7 @@ const HeroEditorial = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
-        className="relative z-20 max-w-[1320px] mx-auto w-full flex justify-center mb-3 sm:mb-4"
+        className="relative z-20 max-w-[1280px] mx-auto w-full flex justify-center mb-3 sm:mb-4"
       >
         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#242424] bg-[#111111]/75 backdrop-blur-md text-[13px] text-[#979797]">
           <span className="w-2 h-2 rounded-full bg-[#3b82ff] animate-pulse" />
@@ -228,7 +202,7 @@ const HeroEditorial = () => {
       </motion.div>
 
       {/* Main Hero Stage: Split Name (Upward) + Center Portrait + Flanking Content */}
-      <div className="relative z-10 max-w-[1320px] mx-auto w-full flex flex-col items-center justify-center perspective-stage">
+      <div className="relative z-10 max-w-[1280px] mx-auto w-full flex flex-col items-center justify-center perspective-stage">
         {/* LAYER 1: "TALHA" (Left) & "MUMTAZ" (Right) — letter-by-letter drop from above + matching gradient */}
         <motion.div
           style={{ opacity: wordsOpacity }}
@@ -240,13 +214,13 @@ const HeroEditorial = () => {
             animate="visible"
             custom={0.1}
             style={{ x: leftWordX }}
-            className="font-display font-bold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(40px,8vw,116px)] flex justify-center md:justify-end md:pr-[140px] lg:pr-[170px]"
+            className="font-display font-bold uppercase tracking-[-0.045em] leading-[0.94] text-[clamp(40px,8vw,116px)] flex justify-center md:justify-end md:pr-[165px] lg:pr-[200px] overflow-visible"
           >
             {firstName.map((char, idx) => (
               <motion.span
                 key={`t-${idx}`}
                 variants={letterDropVariants}
-                className="inline-block text-gradient-flow"
+                className="inline-block text-gradient-flow px-[0.08em] -mx-[0.06em]"
               >
                 {char}
               </motion.span>
@@ -259,13 +233,13 @@ const HeroEditorial = () => {
             animate="visible"
             custom={0.72}
             style={{ x: rightWordX }}
-            className="font-display font-bold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(40px,8vw,116px)] flex justify-center md:justify-start md:pl-[122px] lg:pl-[148px]"
+            className="font-display font-bold uppercase tracking-[-0.045em] leading-[0.94] text-[clamp(40px,8vw,116px)] flex justify-center md:justify-start md:pl-[145px] lg:pl-[175px] overflow-visible"
           >
             {lastName.map((char, idx) => (
               <motion.span
                 key={`m-${idx}`}
                 variants={letterDropVariants}
-                className="inline-block text-gradient-flow"
+                className="inline-block text-gradient-flow px-[0.08em] -mx-[0.06em]"
               >
                 {char}
               </motion.span>
@@ -290,7 +264,7 @@ const HeroEditorial = () => {
             </p>
           </motion.div>
 
-          {/* Center Portrait */}
+          {/* Center Portrait (no container box, feathered edges + Clip-Path Curtain Reveal) */}
           <div className="md:col-span-4 order-1 md:order-2 flex justify-center items-end">
             <motion.div
               style={{
@@ -298,67 +272,42 @@ const HeroEditorial = () => {
                 scale: portraitScale,
                 opacity: portraitOpacity,
                 filter: portraitBlur,
-                rotateX,
-                rotateY,
-                transformStyle: 'preserve-3d',
               }}
-              className="relative w-[240px] sm:w-[300px] lg:w-[350px] flex justify-center items-end select-none will-change-transform"
+              className="relative w-[260px] sm:w-[320px] lg:w-[370px] flex justify-center items-end select-none will-change-transform"
             >
-              {/* Electric-Blue & Ice Ambient Rim Halo behind Silhouette */}
-              <motion.div
-                animate={{
-                  scale: [1, 1.06, 1],
-                  opacity: [0.45, 0.68, 0.45],
-                }}
-                transition={{
-                  duration: 5.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-                className="absolute bottom-6 inset-x-4 h-[76%] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,130,255,0.28)_0%,rgba(127,200,255,0.08)_45%,transparent_72%)] blur-2xl pointer-events-none"
-              />
+              {/* Static Electric-Blue & Ice Ambient Rim Halo behind Silhouette */}
+              <div className="absolute bottom-6 inset-x-4 h-[76%] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,130,255,0.22)_0%,rgba(127,200,255,0.06)_45%,transparent_72%)] blur-2xl pointer-events-none" />
 
-              {/* Stop-Motion Stepped Entrance + Tactile 5fps Cutout Frame Loop */}
+              {/* Clip-Path Curtain Reveal */}
               <motion.div
-                initial={{ opacity: 0, y: 56, rotate: -4, scale: 0.9 }}
-                animate={{
-                  opacity: [0, 1, 1, 1, 1, 1],
-                  y: [56, 36, 20, 8, -3, 0],
-                  rotate: [-4, 2.5, -1.8, 1, -0.5, 0],
-                  scale: [0.9, 0.94, 0.97, 1.01, 0.995, 1],
-                }}
+                initial={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.4 }}
+                animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
                 transition={{
-                  duration: 0.9,
-                  delay: 0.2,
-                  times: [0, 0.2, 0.4, 0.6, 0.8, 1],
-                  ease: (t) => Math.floor(t * 5) / 5,
+                  duration: 1.15,
+                  delay: 0.25,
+                  ease: [0.77, 0, 0.175, 1],
                 }}
-                style={{ x: portraitX, y: portraitY }}
                 className="relative w-full flex justify-center"
               >
                 <motion.img
-                  animate={{
-                    rotate: [0, -0.6, 0.5, -0.4, 0.3, 0],
-                    x: [0, 1.5, -1.5, 1, -1, 0],
-                    y: [0, -1.5, 1, -1, 1.5, 0],
-                  }}
+                  initial={{ scale: 1.07 }}
+                  animate={{ scale: 1 }}
                   transition={{
-                    duration: 1.2,
-                    delay: 1.15,
-                    repeat: Infinity,
-                    ease: (t) => Math.floor(t * 6) / 6,
+                    duration: 1.25,
+                    delay: 0.25,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                   src={pfpImage}
                   alt={profile.name}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="relative z-20 w-full h-auto max-h-[340px] sm:max-h-[410px] lg:max-h-[460px] object-contain object-bottom drop-shadow-[0_0_1px_rgba(244,244,244,0.4)] drop-shadow-[0_24px_55px_rgba(0,0,0,0.9)]"
+                  className="relative z-20 w-full h-auto max-h-[340px] sm:max-h-[410px] lg:max-h-[460px] object-contain object-bottom"
                   style={{
                     WebkitMaskImage:
-                      'linear-gradient(to bottom, black 78%, transparent 100%)',
+                      'radial-gradient(ellipse 74% 86% at 50% 45%, black 58%, transparent 96%)',
                     maskImage:
-                      'linear-gradient(to bottom, black 78%, transparent 100%)',
+                      'radial-gradient(ellipse 74% 86% at 50% 45%, black 58%, transparent 96%)',
                   }}
                 />
               </motion.div>
