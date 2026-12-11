@@ -304,9 +304,9 @@ const FeaturedProjects = () => {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 85,
+    stiffness: 140,
     damping: 24,
-    mass: 0.65,
+    mass: 0.45,
   });
 
   const progressBarScaleX = useTransform(smoothProgress, [0, 1], [0.06, 1]);
@@ -315,7 +315,7 @@ const FeaturedProjects = () => {
     <section
       ref={containerRef}
       id="projects"
-      style={{ height: `${projects.length * 130}vh` }}
+      style={{ height: `${projects.length * 55}vh` }}
       className="relative max-w-[1280px] mx-auto px-[clamp(20px,5vw,64px)] scroll-mt-4"
     >
       {/* Sticky Magazine Viewport */}
