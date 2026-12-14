@@ -21,7 +21,7 @@ import { portfolioData } from '../data/portfolioData';
 const pillars = [
   {
     id: 'aiml',
-    title: 'AI Engineer',
+    title: 'Software Engineer',
     badge: 'LLM & RAG',
     icon: BrainCircuit,
     description:
@@ -95,7 +95,7 @@ const BiographySection = () => {
             className="lg:col-span-8 rounded-3xl bg-[#101014] border border-white/[0.08] p-7 sm:p-9 flex flex-col justify-between gap-6"
           >
             <p className="text-base sm:text-xl text-zinc-300 leading-relaxed font-normal">
-              I am an <span className="text-white font-semibold">AI Engineer</span> and
+              I am a <span className="text-white font-semibold">Software Engineer</span> and
               final-year Computer Science student with hands-on experience building{' '}
               <span className="text-white font-semibold">LLM applications</span>,{' '}
               <span className="text-white font-semibold">RAG pipelines</span>, and

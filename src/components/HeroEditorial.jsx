@@ -258,9 +258,9 @@ const HeroEditorial = () => {
           >
             <p className="text-[#979797] text-[15px] sm:text-[16px] leading-[1.6] m-0 max-w-[36ch] mx-auto md:mx-0">
               <strong className="text-[#f4f4f4] font-medium">
-                I turn AI models into products people can actually use
+                I build fast, reliable software with AI at its core.
               </strong>{' '}
-              — locally hosted LLMs, RAG pipelines &amp; full-stack systems.
+              Full-stack web apps, local LLMs &amp; RAG pipelines.
             </p>
           </motion.div>
 

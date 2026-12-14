@@ -1,8 +1,8 @@
 export const portfolioData = {
   profile: {
     name: 'Talha Mumtaz',
-    title: 'AI Engineer',
-    role: 'AI Engineer',
+    title: 'Software Engineer',
+    role: 'Software Engineer',
     availability: 'Available for projects',
     location: 'Lahore, Pakistan · Remote',
     email: 'mtalha3632@gmail.com',
@@ -40,6 +40,7 @@ export const portfolioData = {
       title: 'NLP Sentiment Analysis',
       description: 'Text classification benchmark comparing DistilBERT, LSTM, and GRU architectures for multi-class sentiment classification and evaluation.',
       tech: ['Python', 'PyTorch', 'DistilBERT', 'LSTM / GRU', 'NLP'],
+      image: '/projects/sentiment.webp',
       featured: true,
       github: 'https://github.com/M-talha-mumtaz'
     },
