@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUp, ArrowUpRight, Check, Copy, FileText, MapPin } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, MapPin } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { portfolioData } from '../data/portfolioData';
 
@@ -17,6 +17,8 @@ const Footer = () => {
   const year = new Date().getFullYear();
   const [localTime, setLocalTime] = useState(formatLahoreTime);
   const [copied, setCopied] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const watermarkRef = useRef(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -35,15 +37,26 @@ const Footer = () => {
     }
   };
 
-  const handleScrollToTop = (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handlePointerMove = (e) => {
+    if (!watermarkRef.current) return;
+    const rect = watermarkRef.current.getBoundingClientRect();
+    watermarkRef.current.style.setProperty('--wx', `${e.clientX - rect.left}px`);
+    watermarkRef.current.style.setProperty('--wy', `${e.clientY - rect.top}px`);
+    if (!isHovering) setIsHovering(true);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovering(false);
   };
 
   const whatsappUrl = 'https://wa.me/923404110132';
 
   return (
-    <footer className="relative overflow-hidden bg-[#070707] pt-16 pb-10">
+    <footer
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden bg-[#070707] pt-16 pb-10"
+    >
       {/* Top Electric Blue Hairline */}
       <div className="max-w-[1280px] mx-auto px-[clamp(20px,5vw,64px)]">
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[#2f7bff]/65 to-transparent" />
@@ -55,13 +68,31 @@ const Footer = () => {
         className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[min(900px,95vw)] h-[280px] rounded-full bg-[#2f7bff]/[0.07] blur-[110px]"
       />
 
-      {/* Background Low-Visibility Watermark */}
+      {/* Background Low-Visibility Watermark with Localized Hover Color Reveal */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-x-0 bottom-3 flex justify-center overflow-hidden z-0"
       >
-        <div className="font-display font-bold uppercase text-center whitespace-nowrap leading-[0.85] tracking-[-0.045em] text-[clamp(56px,13vw,190px)] bg-gradient-to-b from-[#f4f4f4]/[0.05] via-[#7fc8ff]/[0.035] to-transparent bg-clip-text text-transparent">
-          TALHA MUMTAZ
+        <div
+          ref={watermarkRef}
+          className="relative inline-block font-display font-bold uppercase text-center whitespace-nowrap leading-[0.85] tracking-[-0.045em] text-[clamp(56px,13vw,190px)]"
+        >
+          <span className="block bg-gradient-to-b from-[#f4f4f4]/[0.05] via-[#7fc8ff]/[0.035] to-transparent bg-clip-text text-transparent">
+            TALHA MUMTAZ
+          </span>
+          <span
+            className={`absolute inset-0 block bg-gradient-to-b from-[#7fc8ff] via-[#2f7bff] to-[#1a56c4] bg-clip-text text-transparent transition-opacity duration-300 ${
+              isHovering ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              maskImage:
+                'radial-gradient(145px circle at var(--wx, -9999px) var(--wy, -9999px), black 0%, rgba(0, 0, 0, 0.72) 45%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(145px circle at var(--wx, -9999px) var(--wy, -9999px), black 0%, rgba(0, 0, 0, 0.72) 45%, transparent 100%)',
+            }}
+          >
+            TALHA MUMTAZ
+          </span>
         </div>
       </div>
 
@@ -176,23 +207,11 @@ const Footer = () => {
           </div>
         </motion.div>
 
-        {/* Bottom Copyright & Back to Top Bar */}
-        <div className="border-t border-[#242424] pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[13.5px] text-[#979797]">
+        {/* Bottom Copyright Bar */}
+        <div className="pt-6 flex justify-center sm:justify-start items-center text-[13.5px] text-[#979797]">
           <span>
             &copy; {year} {profile.name}. All rights reserved.
           </span>
-
-          <button
-            type="button"
-            onClick={handleScrollToTop}
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#242424] hover:border-[#2f7bff] bg-[#111111] text-[#d4d4d8] hover:text-[#f4f4f4] text-[13px] transition-all duration-300 cursor-pointer"
-          >
-            <span>Back to top</span>
-            <ArrowUp
-              size={14}
-              className="text-[#7fc8ff] transition-transform duration-300 group-hover:-translate-y-0.5"
-            />
-          </button>
         </div>
       </div>
     </footer>
