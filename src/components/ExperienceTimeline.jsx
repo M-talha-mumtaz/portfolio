@@ -1,225 +1,269 @@
-import { useRef } from 'react';
-import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
-import { Award, Briefcase, GraduationCap, MapPin, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
+import './ExperienceTimeline.css';
+
+const STRAND_COUNT = 14;
 
 const ExperienceTimeline = () => {
-  const { experiences, education, certifications } = portfolioData;
+  const { experiences } = portfolioData;
+
   const sectionRef = useRef(null);
+  const canvasRef = useRef(null);
+  const rowRefs = useRef([]);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.45,
-  });
+  const [revealed, setRevealed] = useState(() =>
+    experiences.map(() => prefersReduced)
+  );
+  const revealedRef = useRef(experiences.map(() => prefersReduced));
+  const ringTimesRef = useRef(experiences.map(() => -1));
 
-  // Vertical scroll drives smooth horizontal career track
-  const trackX = useTransform(smooth, [0, 1], ['0%', '-62%']);
-  const progressWidth = useTransform(smooth, [0, 1], ['15%', '100%']);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return undefined;
 
-  const handlePointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--cx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--cy', `${e.clientY - rect.top}px`);
-  };
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let isInView = false;
+    let animId = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth || window.innerWidth;
+      height = canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const getWaveX = (baseX, y, strandIdx, time, scrollPhase) => {
+      const freq1 = 0.0085 + strandIdx * 0.00045;
+      const freq2 = 0.016 - strandIdx * 0.0003;
+      const amp1 = 14 + (strandIdx % 4) * 5;
+      const amp2 = 8 + (strandIdx % 3) * 4;
+      const phase = strandIdx * 0.55 + time * (0.45 + (strandIdx % 5) * 0.08) + scrollPhase;
+      return (
+        baseX +
+        Math.sin(y * freq1 + phase) * amp1 +
+        Math.cos(y * freq2 - phase * 0.72 + strandIdx) * amp2
+      );
+    };
+
+    const draw = (now) => {
+      const time = reduceMotion ? 0 : now * 0.001;
+      const sectionRect = section.getBoundingClientRect();
+      const scrollPhase = -sectionRect.top * 0.0045;
+
+      // Sticky canvas aligns to viewport top while inside section
+      const stickyTop = Math.max(0, -sectionRect.top);
+      const maxSticky = Math.max(0, sectionRect.height - height);
+      const clampedSticky = Math.min(stickyTop, maxSticky);
+      const canvasViewportTop = sectionRect.top + clampedSticky;
+
+      // Edge fade near top & bottom of section
+      const topProgress = Math.min(1, Math.max(0, (height - sectionRect.top) / (height * 0.4)));
+      const bottomProgress = Math.min(1, Math.max(0, sectionRect.bottom / (height * 0.45)));
+      const sectionFade = Math.min(topProgress, bottomProgress);
+
+      const isMobile = width < 640;
+      const centerX = isMobile ? 28 : width * 0.5;
+      const headY = height * 0.6;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Bright vertical gradient from top down to head (60% viewport height)
+      const brightGrad = ctx.createLinearGradient(0, 0, 0, headY);
+      brightGrad.addColorStop(0, `rgba(47, 123, 255, ${0.02 * sectionFade})`);
+      brightGrad.addColorStop(0.45, `rgba(47, 123, 255, ${0.55 * sectionFade})`);
+      brightGrad.addColorStop(0.85, `rgba(165, 208, 255, ${0.78 * sectionFade})`);
+      brightGrad.addColorStop(1, `rgba(232, 242, 255, ${0.95 * sectionFade})`);
+
+      const faintColor = `rgba(47, 123, 255, ${0.07 * sectionFade})`;
+
+      for (let s = 0; s < STRAND_COUNT; s++) {
+        const isThick = s % 5 === 0;
+        ctx.lineWidth = isThick ? 1.85 : 0.85;
+
+        // Upper bright section (0 -> headY)
+        ctx.strokeStyle = brightGrad;
+        ctx.beginPath();
+        for (let y = 0; y <= headY; y += 8) {
+          const x = getWaveX(centerX, y, s, time, scrollPhase);
+          if (y === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Lower faint section (headY -> height)
+        ctx.strokeStyle = faintColor;
+        ctx.beginPath();
+        for (let y = headY; y <= height; y += 10) {
+          const x = getWaveX(centerX, y, s, time, scrollPhase);
+          if (y === headY) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Soft ~90px radial glow at the head
+      const headX = getWaveX(centerX, headY, 0, time, scrollPhase);
+      const glow = ctx.createRadialGradient(headX, headY, 2, headX, headY, 90);
+      glow.addColorStop(0, `rgba(225, 240, 255, ${0.72 * sectionFade})`);
+      glow.addColorStop(0.35, `rgba(47, 123, 255, ${0.32 * sectionFade})`);
+      glow.addColorStop(1, 'rgba(47, 123, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 90, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Check role centers against the 60% head & draw dots + expanding rings
+      let changed = false;
+      const nextRevealed = [...revealedRef.current];
+
+      for (let i = 0; i < experiences.length; i++) {
+        const rowEl = rowRefs.current[i];
+        if (!rowEl) continue;
+
+        const rowRect = rowEl.getBoundingClientRect();
+        const roleCenterViewportY = rowRect.top + rowRect.height * 0.5;
+        const roleLocalY = roleCenterViewportY - canvasViewportTop;
+
+        const shouldReveal = reduceMotion || roleCenterViewportY <= sectionRect.top + clampedSticky + headY;
+
+        if (shouldReveal !== nextRevealed[i]) {
+          nextRevealed[i] = shouldReveal;
+          changed = true;
+          if (shouldReveal && !reduceMotion) {
+            ringTimesRef.current[i] = time;
+          } else if (!shouldReveal) {
+            ringTimesRef.current[i] = -1;
+          }
+        }
+
+        if (shouldReveal && roleLocalY >= -20 && roleLocalY <= height + 20) {
+          const dotX = getWaveX(centerX, roleLocalY, 0, time, scrollPhase);
+
+          // White dot on the trail
+          ctx.fillStyle = `rgba(244, 244, 244, ${0.95 * sectionFade})`;
+          ctx.beginPath();
+          ctx.arc(dotX, roleLocalY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Expanding, fading blue ring
+          const triggeredAt = ringTimesRef.current[i];
+          if (triggeredAt >= 0 && !reduceMotion) {
+            const elapsed = time - triggeredAt;
+            const duration = 1.1;
+            if (elapsed >= 0 && elapsed < duration) {
+              const t = elapsed / duration;
+              const radius = 6 + t * 34;
+              const alpha = (1 - t) * 0.85 * sectionFade;
+              ctx.strokeStyle = `rgba(47, 123, 255, ${alpha})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(dotX, roleLocalY, radius, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      if (changed) {
+        revealedRef.current = nextRevealed;
+        setRevealed(nextRevealed);
+      }
+
+      ctx.restore();
+
+      if (isInView && !reduceMotion) {
+        animId = requestAnimationFrame(draw);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        if (isInView) {
+          cancelAnimationFrame(animId);
+          animId = requestAnimationFrame(draw);
+        } else {
+          cancelAnimationFrame(animId);
+        }
+      },
+      { threshold: 0.01 }
+    );
+
+    resize();
+    observer.observe(section);
+    window.addEventListener('resize', resize);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [experiences]);
 
   return (
     <section
       ref={sectionRef}
       id="experience"
-      className="relative h-[230vh] scroll-mt-4"
+      aria-label="Experience"
+      className="exp-silk-section scroll-mt-4"
     >
-      <div className="sticky top-0 h-[100svh] flex flex-col justify-center overflow-hidden pt-20 pb-8">
-        {/* Top Header + Horizontal Progress Track */}
-        <div className="max-w-[1280px] w-full mx-auto px-[clamp(20px,5vw,64px)] mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display font-semibold text-[clamp(34px,5vw,68px)] leading-none tracking-[-0.035em] text-[#f4f4f4] m-0">
-              Experience
-            </h2>
-            <p className="text-[#979797] text-[15px] sm:text-[16px] mt-2 mb-0">
-              AI engineering internships, full-stack delivery &amp; academic credentials.
-            </p>
-          </div>
+      {/* Sticky Canvas confined to this section only */}
+      <div className="exp-silk-sticky" aria-hidden="true">
+        <canvas ref={canvasRef} className="exp-silk-canvas" />
+      </div>
 
-          <div className="w-28 sm:w-40 h-1 rounded-full bg-[#242424] overflow-hidden">
-            <motion.div
-              style={{ width: progressWidth }}
-              className="h-full bg-gradient-to-r from-[#3b82ff] to-[#7fc8ff] rounded-full"
-            />
-          </div>
-        </div>
+      {/* Alternating Role Content */}
+      <div className="exp-silk-content">
+        <h2 className="exp-silk-heading">Experience</h2>
 
-        {/* Horizontal Parallax Career Deck */}
-        <div className="w-full overflow-visible pl-[clamp(20px,5vw,64px)]">
-          <motion.div
-            style={{ x: trackX }}
-            className="flex gap-6 w-max will-change-transform pr-[15vw]"
-          >
-            {experiences.map((exp, idx) => (
-              <article
+        <div className="exp-silk-list">
+          {experiences.map((exp, idx) => {
+            const isLeft = idx % 2 === 0;
+            const isRevealed = revealed[idx];
+
+            return (
+              <div
                 key={exp.id}
-                onPointerMove={handlePointerMove}
-                className="cap-card group w-[86vw] sm:w-[520px] lg:w-[580px] shrink-0 p-6 sm:p-8 flex flex-col justify-between min-h-[400px] sm:min-h-[430px]"
+                ref={(el) => (rowRefs.current[idx] = el)}
+                className="exp-silk-row"
               >
-                {/* Top Glowing Accent Hairline */}
-                <span className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#3b82ff]/60 to-transparent" />
-
-                {/* Oversized Outlined Number */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none select-none absolute top-3 right-6 font-display font-bold text-[88px] sm:text-[110px] leading-none tracking-[-0.05em] z-0"
-                  style={{
-                    color: 'transparent',
-                    WebkitTextStroke: '1.2px rgba(127, 200, 255, 0.16)',
-                  }}
+                <article
+                  className={`exp-silk-block ${isLeft ? 'is-left' : 'is-right'} ${
+                    isRevealed ? 'is-revealed' : ''
+                  }`}
                 >
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-
-                <div className="relative z-10 space-y-5">
-                  {/* Company & Period */}
-                  <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3b82ff]/15 border border-[#3b82ff]/30 text-[#7fc8ff] font-medium">
-                      <Briefcase size={13} />
-                      {exp.company}
-                    </span>
-                    <span className="px-3 py-1 rounded-full border border-[#242424] bg-[#070707]/70 text-[#f4f4f4]">
-                      {exp.period}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#979797]">
-                      <MapPin size={12} />
-                      {exp.location}
-                    </span>
-                  </div>
-
-                  {/* Role & Summary */}
-                  <div>
-                    <h3 className="font-display font-semibold text-[clamp(26px,3vw,36px)] leading-[1.08] tracking-[-0.03em] text-[#f4f4f4] group-hover:text-[#7fc8ff] transition-colors m-0 mb-2">
-                      {exp.role}
-                    </h3>
-                    <p className="text-[15px] text-[#979797] leading-[1.55] m-0">
-                      {exp.description}
-                    </p>
-                  </div>
-
-                  {/* Deliverables */}
-                  <ul className="m-0 p-0 list-none space-y-2">
+                  <h3 className="exp-silk-line exp-silk-role">{exp.role}</h3>
+                  <p className="exp-silk-line exp-silk-meta">
+                    {exp.company} <span>· {exp.period}</span>
+                  </p>
+                  <p className="exp-silk-line exp-silk-summary">
+                    {exp.description}
+                  </p>
+                  <ul className="exp-silk-line exp-silk-bullets">
                     {exp.highlights.map((item, hIdx) => (
-                      <li
-                        key={hIdx}
-                        className="flex items-start gap-2.5 text-[14px] text-[#d4d4d8] leading-[1.5]"
-                      >
-                        <ArrowUpRight
-                          size={15}
-                          className="text-[#3b82ff] mt-0.5 shrink-0"
-                        />
-                        <span>{item}</span>
-                      </li>
+                      <li key={hIdx}>{item}</li>
                     ))}
                   </ul>
-                </div>
-
-                {/* Skills Footer */}
-                <div className="relative z-10 pt-4 mt-5 border-t border-[#242424] flex flex-wrap gap-2">
-                  {exp.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="text-[12px] px-3 py-1 rounded-full bg-[#3b82ff]/10 border border-[#3b82ff]/20 text-[#f4f4f4]"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
-
-            {/* 4th Card: Education & Certifications */}
-            <article
-              onPointerMove={handlePointerMove}
-              className="cap-card w-[86vw] sm:w-[540px] lg:w-[600px] shrink-0 p-6 sm:p-8 flex flex-col justify-between min-h-[400px] sm:min-h-[430px]"
-            >
-              <span className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#7fc8ff]/60 to-transparent" />
-
-              <span
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute top-3 right-6 font-display font-bold text-[88px] sm:text-[110px] leading-none tracking-[-0.05em] z-0"
-                style={{
-                  color: 'transparent',
-                  WebkitTextStroke: '1.2px rgba(127, 200, 255, 0.16)',
-                }}
-              >
-                04
-              </span>
-
-              <div className="relative z-10 space-y-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#3b82ff]/15 border border-[#3b82ff]/30 flex items-center justify-center text-[#7fc8ff]">
-                    <GraduationCap size={18} />
-                  </div>
-                  <h3 className="font-display font-semibold text-[26px] text-[#f4f4f4] m-0">
-                    Education &amp; Credentials
-                  </h3>
-                </div>
-
-                <div className="space-y-3">
-                  {education.map((edu) => (
-                    <div
-                      key={edu.id}
-                      className="p-3.5 rounded-2xl border border-[#242424] bg-[#070707]/65 flex flex-wrap items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="font-display font-semibold text-[16px] text-[#f4f4f4]">
-                          {edu.degree}
-                        </div>
-                        <div className="text-[13px] text-[#979797]">
-                          {edu.institution}
-                        </div>
-                      </div>
-                      <span className="text-[12px] font-mono text-[#7fc8ff]">
-                        {edu.period}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                </article>
               </div>
-
-              {certifications && certifications.length > 0 && (
-                <div className="relative z-10 pt-4 mt-4 border-t border-[#242424]">
-                  {certifications.map((cert) => (
-                    <div
-                      key={cert.id}
-                      className="p-3.5 rounded-2xl border border-[#3b82ff]/30 bg-[#3b82ff]/10 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Award size={18} className="text-[#7fc8ff] shrink-0" />
-                        <div>
-                          <div className="font-display font-semibold text-[16px] text-[#f4f4f4]">
-                            {cert.title}
-                          </div>
-                          <div className="text-[12px] text-[#979797]">
-                            {cert.issuer}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#3b82ff]/20 text-[#7fc8ff]">
-                        Verified
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </article>
-          </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
